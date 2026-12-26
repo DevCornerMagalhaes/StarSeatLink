@@ -38,6 +38,13 @@ class Lights(unittest.TestCase):
         self.assertEqual(report('0200',{10:('Blue','Steady')})[8:12].hex(),'0a400104')
         with self.assertRaises(ValueError):
             report('0200',{17:OFF})
+        base = report('0200',{0:('Red','Steady')})
+        stem = report('012D',{10:('Red','Steady')})
+        self.assertEqual(stem[9:12], base[9:12])
+        self.assertEqual(stem[8], 10)
+        self.assertEqual(report('012D',{1:('Blue','Steady')})[8:12].hex(), '01400104')
+        with self.assertRaises(ValueError):
+            report('012D',{10:('Green','Steady')})
 
     @patch('leds.hid.device')
     @patch('leds.hid.enumerate')
@@ -193,6 +200,36 @@ class Lights(unittest.TestCase):
             self.assertEqual(ui.pid, '0200')
             self.assertEqual(ui.rules['0200'], saved)
             self.assertEqual(ui.active_rules('0200')[10][0], 'Ship lights')
+
+class CatalogTests(unittest.TestCase):
+    def test_module_map_is_remembered(self):
+        from lights import Lights
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'lighting.json'
+            lights = Lights(lambda *_: None, path, writer=type('W', (), {'queue': None, 'errors': None, 'close': lambda self: None})())
+            self.addCleanup(lights.writer.close)
+            with self.assertRaises(ValueError):
+                lights.save('0220', 12, 'Ship lights', [['Green', 'Steady'], ['Off', 'Steady']])
+            lights.choose_map('0220', 'fsm')
+            lights.save('0220', 12, 'Ship lights', [['Green', 'Steady'], ['Off', 'Steady']])
+            again = Lights(lambda *_: None, path, writer=lights.writer)
+            self.assertEqual(again.chosen['0220'], 'fsm')
+            self.assertEqual(again.rules['0220'][12][0], 'Ship lights')
+            self.assertEqual(lights.lamps('2204')[-3:], (15, 16, 17))
+
+    def test_existing_rules_still_load(self):
+        from lights import Lights
+        from leds import LEFT
+        source = Path(__file__).resolve().parents[1] / 'lighting.json'
+        if not source.exists():
+            self.skipTest('no local lighting.json')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'lighting.json'
+            path.write_text(source.read_text('utf8'), 'utf8')
+            lights = Lights(lambda *_: None, path, writer=type('W', (), {'close': lambda self: None})())
+            self.assertFalse(lights.invalid)
+            self.assertIn(LEFT, lights.pairs['0200'] or lights.rules['0200'])
+
 
 class DiagramTests(unittest.TestCase):
     def test_led_and_label_hits(self):

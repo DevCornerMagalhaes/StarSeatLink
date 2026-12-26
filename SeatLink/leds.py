@@ -5,6 +5,7 @@ import queue
 import threading
 from modes import COLORS, RULES
 from bridge import decode
+import devices
 
 NAMES = {'0200':'Right EVO', '0205':'Left EVO + SEM'}
 LEFT,RIGHT = -1,-2  # Local UI keys only. Never transmitted.
@@ -92,30 +93,56 @@ def output(values,now):
         result[0] = (('Off','Blue','Red','Both')[int(blue)+2*int(red)],'Steady')
     return result
 
-def block(i,color,pattern):
-    allowed = ('Off','Blue','Red','Both') if i==0 else colors(i)
-    if i<0 or (i and i not in LAMPS) or color not in allowed or pattern not in PATTERNS:
+RGB = {'Red':5,'Green':40,'Blue':320,'White':365,'Cyan':360,'Amber':21,'Purple':323,'Yellow':45}
+
+def block(pid,i,color,pattern):
+    kind = devices.kind(pid,i)
+    allowed = ('Off','Blue','Red','Both') if kind=='br' else palette(pid,i)
+    if i<0 or color not in allowed or pattern not in PATTERNS or not devices.carries(pid,i):
         raise ValueError('Unsupported LED request')
     mode = a = b = 0
     if color!='Off':
-        if i==10:
-            a = {'Red':5,'Green':40,'Blue':320,'White':365,'Cyan':360,'Amber':21,'Purple':323,'Yellow':45}[color]
-        elif i>=12:
+        if kind=='rgb':
+            a = RGB[color]
+        elif kind=='gr':
             mode,a,b = {'Green':(0,24,0),'Red':(1,0,40),'Amber':(4,24,40)}[color]
-        elif i==0 and color=='Both':
+        elif kind=='br' and color=='Both':
             mode,a,b = 4,511,511
-        elif i==0 and color=='Red':
+        elif kind=='br' and color=='Red':
             mode,b = 1,365
         else:
             a = 365
-    flash = PATTERNS.index(pattern)+1 if color!='Off' or i>=12 else 0
+    flash = PATTERNS.index(pattern)+1 if color!='Off' or kind=='gr' else 0
     return bytes([i])+(a | b<<9 | flash<<18 | mode<<21).to_bytes(3,'little')
 
+def palette(pid,i):
+    kind = devices.kind(pid,i)
+    return {LEFT:('Off','Red'),RIGHT:('Off','Blue'),'rgb':tuple(PALETTE),'mono':('Off','Red'),
+            'gr':('Off','Green','Red','Amber'),'br':('Off','Blue','Red','Both')}[kind if kind!='split' else i]
+
+def suggest(pid,i,signal):
+    states = SIGNALS[signal]
+    options = palette(pid,i)
+    desired = DEFAULTS.get(signal,DEFAULTS['Landing gear'] if signal=='VTOL' else ['Green','Off'])
+    if len(options)==2:
+        if signal=='Air at character' and options[1]=='Red':
+            desired = ['Off','Red']
+        elif signal=='Seat mode':
+            desired = [options[1] if c==options[1] else 'Off' for c in desired]
+    return [signal,[[color if color in options else options[1],'Slow blink' if state in ('Deploying','Retracting') else 'Steady']
+                    for state,color in zip(states,desired)]]
+
+def check(pid,i,rule,key=None):
+    signal,rows = rule
+    if i not in devices.shown(pid,key) or len(rows)!=len(SIGNALS[signal]) or any(
+            color not in palette(pid,i) or pattern not in PATTERNS for color,pattern in rows):
+        raise ValueError('Invalid LED mapping')
+
 def report(pid,values):
-    if pid not in NAMES or not values or not set(values).issubset({0,*lamps(pid)}):
+    if not devices.known(pid) or not values or not all(devices.carries(pid,i) and i>=0 for i in values):
         raise ValueError('Unexpected LED or controller')
     data = bytes([0x59,0xA5,10,0,0,0,0,len(values)])
-    return (data+b''.join(block(i,*v) for i,v in values.items())).ljust(129,b'\0')
+    return (data+b''.join(block(pid,i,*v) for i,v in values.items())).ljust(129,b'\0')
 
 def send(pid,values):
     payload = report(pid,values)

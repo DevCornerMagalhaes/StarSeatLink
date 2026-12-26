@@ -22,7 +22,7 @@ Run launchers\Build exe.cmd to create StarSeatLink.exe in the project folder, a 
 
 ## All connected controllers
 
-The right EVO is 231D:0200 and the left EVO with SEM is 231D:0205. Manual and Star Citizen both use a dropdown of currently plugged controller names, or Send to all sticks. Unplugged controllers leave the list. USB detection cannot confirm that firmware applied a command.
+Manual and Star Citizen both use a dropdown of currently plugged controller names, or Send to all sticks. Unplugged controllers leave the list. USB detection cannot confirm that firmware applied a command. The [LED map list](../README.md#led-maps) names the product IDs that LED studio can edit.
 
 ## Manual
 
@@ -42,7 +42,9 @@ Run tests from the project root with .\.venv\Scripts\python.exe -m unittest disc
 
 ## LED studio
 
-Open launchers\LED Studio.cmd or use the LED studio tab. The dropdown lists only plugged controllers that have a Star Seat Link LED map, using the detected device name. Saved LED rules stay with that controller PID, so unplugging and plugging it back in restores its lights. The schematic uses the standard LED addresses for those products. Click a light on the drawing. The highlight shows the selected lamp. Select a telemetry source, preview states by clicking their names and save the rule locally. Select Unassigned and save to remove it. The three SEM gear indicators can share one rule. They all receive the same overall gear state.
+Open launchers\LED Studio.cmd or use the LED studio tab. The dropdown lists only plugged controllers that have a published lamp map, using the detected device name. Saved LED rules stay with that controller PID, so unplugging and plugging it back in restores its lights. Gladiator NXT and Gladiator EVO share the same product IDs and lamp addresses. The EVO R and EVO L with SEM use a drawing. Other mapped controllers use a lamp list. Click a light. The highlight shows the selected lamp. Select a telemetry source, preview states by clicking their names and save the rule locally. Select Unassigned and save to remove it. The gear indicators on a SEM can share one rule. They all receive the same overall gear state.
+
+Some product IDs cover more than one module set. The Lamps menu chooses the attached modules and remembers that choice. The smaller map is the default, so lights that may be absent stay unused until you select them. The supported product IDs are listed in the [LED maps](../README.md#led-maps) section. Gunfighter and STECS Space have no published lamp map here. They still receive modifiers.
 
 The editor shows Star Seat Link rules only. Test 3s sends a temporary HID override for the selected light followed by Off after three seconds. **Off can leave the native event overridden until a controller power cycle.** Test outside gameplay. No profile or calibration is written. The normal configuration cannot be read from the override report.
 

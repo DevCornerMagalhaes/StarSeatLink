@@ -85,7 +85,41 @@ Seven distinct modified outputs plus neutral give you up to eight actions. If an
 ## Hardware behavior
 
 - The live app sends a **clear** to connected VKB joystick collections at startup. Manual mode can replace all modifier bits. Selecting one stick also clears the others when a request goes out.
-- The right Gladiator EVO (`0200`) and left EVO with SEM (`0205`) have LED diagrams. Mappings use product IDs. Two controllers with the same product ID cannot have independent modifier targets.
+- LED studio covers the VKB controllers in the list below. The right Gladiator EVO (`0200`) and left EVO with SEM (`0205`) have diagrams. Gunfighter and STECS Space still receive modifiers. Mappings use product IDs. Two controllers with the same product ID cannot have independent modifier targets.
+
+### LED maps
+
+Gladiator NXT and Gladiator EVO share these product IDs and lamp addresses. A product ID with two maps uses the **Lamps** menu. The smaller map is the default.
+
+| Product ID | Controller | Lamps |
+| --- | --- | --- |
+| `012B` | STECS Mini | On, Frame, DNT, Lock |
+| `012C` | STECS Mini Plus | On, Frame, DNT, Lock |
+| `012D` | STECS Standard | On, Frame, DNT, Lock, STEM On |
+| `012E` | STECS Max | On, Frame, DNT, Lock, STEM On. With FSM.GA, also the 12 FSM lights. |
+| `0200` | Gladiator R | Base pair, grip oval, grip dot |
+| `0201` | Gladiator L | Base pair, grip oval, grip dot |
+| `0204` | Gladiator R with SEM | Base pair, grip, SEM buttons, three gear lights |
+| `0205` | Gladiator L with SEM | Base pair, grip, SEM buttons, three gear lights |
+| `0210` | Gladiator R with THQ | Base pair, grip oval, grip dot |
+| `0214` | Gladiator R with SEM and THQ | Base pair, grip, SEM buttons, three gear lights |
+| `0220` | Gladiator R with THQx2 | Base pair, grip oval, grip dot. With FSM.GA, also the 12 FSM lights. |
+| `0224` | Gladiator R with SEM and THQx2 | Base pair, grip, SEM, gear. With FSM.GA, also the 12 FSM lights. |
+| `0600` | Gladiator KG12 | Base pair |
+| `0A00` | Gladiator F14 | Base pair |
+| `2204` | GNX SEM | Status light, SEM buttons, three gear lights |
+| `2210` | GNX THQ | Status light |
+| `2214` | GNX SEM with THQ | Status light, SEM buttons, three gear lights |
+| `2220` | GNX FSM.GA | Status light and the 12 FSM lights |
+| `2224` | GNX SEM with THQx2 | Status light, SEM, gear. With FSM.GA, also the 12 FSM lights. |
+| `2230` | GNX THQx3 with FSM.GA | Status light and the 12 FSM lights |
+| `2234` | GNX SEM with THQx3 | Status light, SEM buttons, three gear lights |
+| `3200` | Gladiator OT R | Base pair, grip oval, grip dot |
+| `3201` | Gladiator OT L | Base pair, grip oval, grip dot |
+| `3204` | Gladiator OT R with SEM | Base pair, grip, SEM buttons, three gear lights |
+| `3205` | Gladiator OT L with SEM | Base pair, grip, SEM buttons, three gear lights |
+
+Gunfighter, STECS Space and any other VKB device without a published lamp map stay on the modifier tabs.
 - LED tests and live rules override selected lights. Power cycling may be necessary to restore native behavior. A successful write cannot confirm what firmware applied.
 - Switching screens releases held modifiers and disarms automatic output. After a crash or disconnect, check the controls before flying.
 - Telemetry connects to loopback. The passphrase stays in process memory. Settings live beside the source files or in `%APPDATA%\Star Seat Link` for the EXE. These are separate settings locations.

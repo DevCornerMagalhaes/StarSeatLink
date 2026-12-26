@@ -1,4 +1,10 @@
 function drawBoard(art, board, lampName, selectLamp) {
+  if (!board.art) {
+    drawList(art, board, lampName, selectLamp);
+    return;
+  }
+  art.classList.remove('list');
+  art.setAttribute('viewBox', '0 0 480 480');
   art.replaceChildren(svg('image', {href: board.art, width: 480, height: 480}));
   for (const i of board.lamps) {
     const [x, y, u, v, label] = board.layout[i], group = svg('g', {class: 'lamp', 'data-lamp': i});
@@ -34,4 +40,31 @@ function drawBoard(art, board, lampName, selectLamp) {
     group.addEventListener('click', () => selectLamp(i));
     art.append(group);
   }
+}
+
+function drawList(art, board, lampName, selectLamp) {
+  const rows = board.lamps.length, height = Math.max(480, 28 + rows * 36);
+  art.classList.add('list');
+  art.setAttribute('viewBox', `0 0 480 ${height}`);
+  art.replaceChildren();
+  board.lamps.forEach((i, row) => {
+    const y = 28 + row * 36, group = svg('g', {class: 'lamp', 'data-lamp': i});
+    group.setAttribute('aria-label', lampName(i));
+    group.setAttribute('role', 'button');
+    group.setAttribute('tabindex', '0');
+    const title = svg('title', {});
+    title.textContent = lampName(i);
+    const text = svg('text', {x: 56, y, 'text-anchor': 'start'});
+    text.textContent = lampName(i);
+    group.append(title, svg('rect', {class: 'hole', x: 18, y: y - 10, width: 20, height: 20, rx: 10}),
+      svg('rect', {class: 'bulb', x: 21, y: y - 7, width: 14, height: 14, rx: 7}), text);
+    group.addEventListener('click', () => selectLamp(i));
+    group.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectLamp(i);
+      }
+    });
+    art.append(group);
+  });
 }

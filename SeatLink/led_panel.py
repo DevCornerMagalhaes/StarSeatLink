@@ -15,6 +15,7 @@ NONE = 'Unassigned'
 class Lighting:
     def __init__(self,parent):
         self.rules = {pid:{} for pid in NAMES}
+        self.kept = {}
         self.note = tk.StringVar(value='Preview only • Choose a light to edit its Star Seat Link rules.')
         self.linked = {pid:True for pid in NAMES}
         self.pairs = {pid:{} for pid in NAMES}
@@ -23,8 +24,12 @@ class Lighting:
         if FILE.exists():
             try:
                 stored = json.loads(FILE.read_text('utf8'))
+                self.kept = {pid: entries for pid, entries in stored.items() if pid not in NAMES}
                 for pid,entries in stored.items():
+                    if pid not in NAMES:
+                        continue
                     saved = entries.pop('_base',None)
+                    entries.pop('_map',None)
                     self.linked[pid] = saved['linked'] if saved else not any(k in entries for k in ('0','-1','-2'))
                     if saved:
                         pair = {int(k):v for k,v in saved['rules'].items()}
@@ -241,8 +246,8 @@ class Lighting:
             else:
                 entries.pop(i,None)
         try:
-            stored = {pid:{**rules,'_base':{'linked':self.linked[pid],'rules':self.pairs[pid]}}
-                      for pid,rules in self.rules.items()}
+            stored = {**self.kept, **{pid:{**rules,'_base':{'linked':self.linked[pid],'rules':self.pairs[pid]}}
+                      for pid,rules in self.rules.items()}}
             stored[self.pid] = {**entries,'_base':{'linked':linked,'rules':pair}}
             write_json(FILE, stored)
             self.rules[self.pid] = entries

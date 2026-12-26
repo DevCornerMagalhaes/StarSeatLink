@@ -2,11 +2,12 @@
   <div class="panel col board">
     <div class="bar">
       <label class="pick">Stick <select id="led-stick"></select></label>
+      <label class="pick" id="map-row">Lamps <select id="led-map"></select></label>
       <label class="switch"><input type="checkbox" id="led-live"><i></i>Live LEDs</label>
       <button class="btn" id="led-stop">Stop all</button>
     </div>
     <svg id="board" viewBox="0 0 480 480"></svg>
-    <p class="empty" id="led-empty">LED studio works with the Gladiator EVO R and the Gladiator EVO L with SEM. Other VKB sticks still work on the other tabs.</p>
+    <p class="empty" id="led-empty">Plug in a VKB controller that has a published lamp map. Gunfighter and STECS Space still work on the other tabs.</p>
   </div>
   <div class="panel col grow" id="editor">
     <div class="bar"><h2 id="lamp"></h2><span class="reading" id="led-reading"></span></div>

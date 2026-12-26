@@ -5,7 +5,8 @@ import threading
 import time
 from bridge import Gate, Seat, listen
 from hidlink import Link, plugged_sticks, report
-from leds import NAMES, readings
+from leds import readings
+import devices
 from lights import Lights
 from manager import Manager
 from modes import COLORS, RULES
@@ -398,7 +399,7 @@ class Engine:
             return {
                 'demo': self.demo, 'page': self.page, 'note': self.message,
                 'scanning': not self.demo and self.manager.devices is None,
-                'sticks': [{'pid': pid, 'name': name, 'leds': pid in NAMES,
+                'sticks': [{'pid': pid, 'name': name, 'leds': devices.known(pid),
                             'live': pid in self.lights.enabled,
                             'output': describe(*self.sent.get(pid, OFF))} for pid, name in self.sticks],
                 'status': self.status_text(fresh),

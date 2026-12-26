@@ -2,9 +2,8 @@
 import json
 from storage import write_json
 import time
-from leds import (NAMES, LAMPS, OFF, LEFT, RIGHT, Writer, lamps, colors, output,
-                  resolve, split_legacy, validate)
-from paths import settings
+import devices
+from leds import (OFF, LEFT, RIGHT, Writer, output, resolve, split_legacy, check, palette)
 
 TEST_SECONDS = 3
 
@@ -12,7 +11,7 @@ TEST_SECONDS = 3
 class Lights:
     def __init__(self, note, file=None, writer=None, demo=False):
         self.note = note
-        self.file = file or settings('lighting.json', readonly=demo)
+        self.file = file or settings_file(demo)
         self.demo = demo
         self.invalid = False
         self.reset()
@@ -21,58 +20,85 @@ class Lights:
         self.enabled = set()
         self.off_due = {}
         self.retry_after = {}
-        self.last = {pid: {} for pid in NAMES}
+        self.last = {pid: {} for pid in devices.DEVICES}
         self.devices = []
         self.pulse = None
 
     def reset(self):
-        self.rules = {pid: {} for pid in NAMES}
-        self.pairs = {pid: {} for pid in NAMES}
-        self.linked = {pid: True for pid in NAMES}
+        self.rules = {pid: {} for pid in devices.DEVICES}
+        self.pairs = {pid: {} for pid in devices.DEVICES}
+        self.linked = {pid: True for pid in devices.DEVICES}
+        self.chosen = {pid: devices.default_profile(pid) for pid in devices.DEVICES}
 
     def load(self):
         if not self.file.exists():
             return
         try:
             for pid, entries in json.loads(self.file.read_text('utf8')).items():
+                if pid not in devices.DEVICES:
+                    raise ValueError('Unknown controller')
                 saved = entries.pop('_base', None)
+                chosen = entries.pop('_map', None)
+                if chosen:
+                    if chosen not in devices.profiles(pid):
+                        raise ValueError('Unknown lamp map')
+                    self.chosen[pid] = chosen
                 self.linked[pid] = saved['linked'] if saved else not any(k in entries for k in ('0', '-1', '-2'))
                 if saved:
                     pair = {int(k): v for k, v in saved['rules'].items()}
                     self.check_pair(pid, pair)
                     self.pairs[pid] = pair
-                for i, rule in split_legacy(entries).items():
-                    validate(pid, i, rule)
+                loaded = split_legacy(entries) if devices.paired(pid) else {int(k): v for k, v in entries.items()}
+                for i, rule in loaded.items():
+                    if not any(i in devices.shown(pid, key) for key in devices.profiles(pid)):
+                        raise ValueError('Invalid LED mapping')
+                    check(pid, i, rule, self.profile_for(pid, i))
                     self.rules[pid][i] = rule
         except (OSError, ValueError, TypeError, AttributeError, KeyError):
             self.reset()
             self.invalid = True
             self.note('Invalid lighting.json. Fix or rename this file before saving.', 'bad')
 
+    def profile_for(self, pid, lamp):
+        for key in devices.profiles(pid):
+            if lamp in devices.shown(pid, key):
+                return key
+        raise ValueError('Invalid LED mapping')
+
     @staticmethod
     def check_pair(pid, pair):
         if not pair:
             return
-        if set(pair) != {LEFT, RIGHT} or pair[LEFT][0] != pair[RIGHT][0]:
+        if not devices.paired(pid) or set(pair) != {LEFT, RIGHT} or pair[LEFT][0] != pair[RIGHT][0]:
             raise ValueError('Invalid base pair')
         for i, rule in pair.items():
-            validate(pid, i, rule)
+            check(pid, i, rule)
+
+    def lamps(self, pid):
+        return devices.shown(pid, self.chosen[pid])
 
     def active_rules(self, pid):
-        if not self.linked[pid]:
-            return self.rules[pid]
-        return {**{i: r for i, r in self.rules[pid].items() if i >= 0}, **self.pairs[pid]}
+        shown = set(self.lamps(pid))
+        rules = {i: rule for i, rule in self.rules[pid].items() if i in shown}
+        if not devices.paired(pid) or not self.linked[pid]:
+            return rules
+        return {**{i: r for i, r in rules.items() if i >= 0}, **self.pairs[pid]}
 
     def online(self, pid):
         return self.devices.count(pid) == 1
 
     def save(self, pid, i, signal, rows, group=False):
-        """Save one light, or the three gear lights together. No signal removes the rule."""
+        """Save one light, or the gear lights together. No signal removes the rule."""
+        if pid not in devices.DEVICES:
+            raise ValueError('Unexpected LED or controller')
         entries = self.rules[pid].copy()
-        for lamp in ((17, 18, 19) if group else (i,)):
+        lamps = devices.gear(pid, self.chosen[pid]) if group else (i,)
+        if group and not lamps:
+            raise ValueError('This controller has no gear lights')
+        for lamp in lamps:
             if signal:
                 rule = [signal, [list(row) for row in rows]]
-                validate(pid, lamp, rule)
+                check(pid, lamp, rule, self.chosen[pid])
                 entries[lamp] = rule
             else:
                 entries.pop(lamp, None)
@@ -80,12 +106,36 @@ class Lights:
 
     def save_pair(self, pid, signal, rows):
         """Save both base lights from one source. Rows are red on, blue on, pattern."""
+        if not devices.paired(pid):
+            raise ValueError('This controller has no base pair')
         pair = {}
         if signal:
             pair = {LEFT: [signal, [['Red' if red else 'Off', pattern] for red, _, pattern in rows]],
                     RIGHT: [signal, [['Blue' if blue else 'Off', pattern] for _, blue, pattern in rows]]}
         self.check_pair(pid, pair)
         self.store(pid, self.rules[pid], pair, True)
+
+    def choose_map(self, pid, key):
+        if pid not in devices.DEVICES or key not in devices.profiles(pid):
+            raise ValueError('Unknown lamp map')
+        if self.demo:
+            self.note('Demo mode does not change your saved settings.', 'warn')
+            return
+        if self.invalid:
+            self.note('Repair lighting.json before saving.', 'bad')
+            return
+        if pid in self.enabled or self.pulse:
+            self.note('Stop live LEDs on this controller before changing its lamp map.', 'warn')
+            return
+        previous = self.chosen[pid]
+        self.chosen[pid] = key
+        try:
+            self.write()
+        except OSError as err:
+            self.chosen[pid] = previous
+            self.note(str(err), 'bad')
+            return
+        self.note('Lamp map saved', 'good')
 
     def store(self, pid, entries, pair, linked):
         if self.demo:
@@ -97,16 +147,28 @@ class Lights:
         if pid in self.enabled:
             self.note('Stop live LEDs on this controller before editing its rules.', 'warn')
             return
-        stored = {key: {**rules, '_base': {'linked': self.linked[key], 'rules': self.pairs[key]}}
-                  for key, rules in self.rules.items()}
-        stored[pid] = {**entries, '_base': {'linked': linked, 'rules': pair}}
+        previous = self.rules[pid], self.pairs[pid], self.linked[pid]
+        self.rules[pid], self.pairs[pid], self.linked[pid] = entries, pair, linked
         try:
-            write_json(self.file, stored)
+            self.write()
         except OSError as err:
+            self.rules[pid], self.pairs[pid], self.linked[pid] = previous
             self.note(str(err), 'bad')
             return
-        self.rules[pid], self.pairs[pid], self.linked[pid] = entries, pair, linked
         self.note('LED rules saved', 'good')
+
+    def write(self):
+        stored = {}
+        for pid in devices.DEVICES:
+            if not (self.rules[pid] or self.pairs[pid] or self.chosen[pid] != devices.default_profile(pid)
+                    or not self.linked[pid]):
+                continue
+            item = {**{str(i): rule for i, rule in self.rules[pid].items()},
+                    '_base': {'linked': self.linked[pid], 'rules': {str(i): rule for i, rule in self.pairs[pid].items()}}}
+            if self.chosen[pid] != devices.default_profile(pid):
+                item['_map'] = self.chosen[pid]
+            stored[pid] = item
+        write_json(self.file, stored)
 
     def test(self, pid, i, color, both=False):
         if self.demo:
@@ -116,15 +178,18 @@ class Lights:
             self.note('Connect this stick and stop its live LEDs before testing.', 'warn')
             return
         if both:
+            if not devices.paired(pid):
+                raise ValueError('This controller has no base pair')
             i, color = 0, 'Both'
-        elif i not in lamps(pid) or color not in colors(i):
+        elif i not in self.lamps(pid) or color not in palette(pid, i):
             raise ValueError('Unsupported LED test')
         now = time.monotonic()
         self.off_due.pop(pid, None)
         self.retry_after.pop(pid, None)
         self.pulse = (pid, i, color, now + TEST_SECONDS)
         self.writer.queue.put((pid, output({i: (color, 'Steady')}, now)))
-        self.note(f'Testing {"both base lights" if both else LAMPS[i]} for {TEST_SECONDS} seconds', 'good')
+        name = 'both base lights' if both else devices.label(pid, i, self.chosen[pid])
+        self.note(f'Testing {name} for {TEST_SECONDS} seconds', 'good')
 
     def end_test(self):
         if self.pulse:
@@ -150,7 +215,7 @@ class Lights:
         if pid in self.enabled:
             self.enabled.discard(pid)
             self.note('Live LEDs off. Power cycle the stick if its native lights do not return.')
-        pending = self.last[pid]
+        pending = self.last.get(pid)
         if pending:
             self.off_due[pid] = dict.fromkeys(pending, OFF)
             self.writer.queue.put((pid, self.off_due[pid]))
@@ -176,7 +241,8 @@ class Lights:
                 self.retry_after[pid] = now + 2
             else:
                 self.last[pid].clear()
-            self.note(f'{NAMES[pid]} USB error: {message}', 'bad')
+            name = devices.profile_name(pid, self.chosen[pid]) if pid in self.chosen else pid
+            self.note(f'{name} USB error: {message}', 'bad')
         for pid, due in list(self.retry_after.items()):
             if now >= due and self.online(pid):
                 self.writer.queue.put((pid, self.off_due[pid]))
@@ -194,13 +260,19 @@ class Lights:
 
     def snapshot(self, current):
         state = {}
-        for pid in NAMES:
+        for pid in devices.DEVICES:
             values = {i: resolve(rule, current) for i, rule in self.active_rules(pid).items()}
             if self.pulse and self.pulse[0] == pid:
                 _, i, color, _ = self.pulse
-                values.update({LEFT: ('Red', 'Steady'), RIGHT: ('Blue', 'Steady')} if i == 0
+                values.update({LEFT: ('Red', 'Steady'), RIGHT: ('Blue', 'Steady')} if i == 0 and devices.paired(pid)
                               else {i: (color, 'Steady')})
             state[pid] = {'rules': self.rules[pid], 'pairs': self.pairs[pid], 'linked': self.linked[pid],
-                          'live': pid in self.enabled, 'testing': bool(self.pulse and self.pulse[0] == pid),
+                          'profile': self.chosen[pid], 'live': pid in self.enabled,
+                          'testing': bool(self.pulse and self.pulse[0] == pid),
                           'assigned': list(self.active_rules(pid)), 'values': values}
         return state
+
+
+def settings_file(demo):
+    from paths import settings
+    return settings('lighting.json', readonly=demo)

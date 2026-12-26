@@ -1,12 +1,14 @@
 .board{width:min(52%,calc(100vh - 215px));min-width:440px;flex:none}
 .board .pick{margin-right:auto}
 .board .pick select{min-width:200px}
-#board{flex:1;min-height:0;width:100%}
+#board{flex:1;min-height:0;width:100%;overflow:auto}
 .empty{margin:auto;color:var(--mute)}
 .lamp{cursor:pointer}
 .lamp path{fill:none;stroke:#657f99}
 .lamp .tag{fill:#17293a;stroke:#657f99}
 .lamp text{fill:var(--text);font:600 13px "Segoe UI";text-anchor:middle;dominant-baseline:central}
+#board.list .lamp text{text-anchor:start}
+#board.list .lamp .hole{fill:#12202e}
 .lamp .hole{fill:#050b11;stroke:#7b90a7;stroke-width:1.6}
 .lamp.assigned .hole{stroke:#cb9d51}
 .lamp .bulb{fill:#192533}
