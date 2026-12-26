@@ -9,6 +9,7 @@
 !/SeatLink/
 !/launchers/
 !/tests/
+!/installer/
 
 # Local mappings, credentials, generated files and device profiles
 **/__pycache__/

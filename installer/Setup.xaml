@@ -1,0 +1,95 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ Title="Star Seat Link Setup" Width="840" Height="500" ResizeMode="NoResize" WindowStyle="None"
+ WindowStartupLocation="CenterScreen" Background="#080f18" Foreground="#e0eaf5"
+ FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#182838"/>
+   <Setter Property="Foreground" Value="#e0eaf5"/>
+   <Setter Property="Padding" Value="16,10"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Name="Plate" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Plate" Property="Opacity" Value="0.82"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Plate" Property="Opacity" Value="0.65"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Plate" Property="Opacity" Value="0.42"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="#e0eaf5"/>
+   <Setter Property="Margin" Value="0,12,0,0"/>
+   <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+ </Window.Resources>
+ <Border BorderBrush="#354c60" BorderThickness="1">
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="348"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Grid>
+    <Grid.Background>
+     <RadialGradientBrush RadiusX=".86" RadiusY=".73">
+      <GradientStop Color="#1c3a50" Offset="0"/><GradientStop Color="#0d1928" Offset="1"/>
+     </RadialGradientBrush>
+    </Grid.Background>
+    <Rectangle Margin="0,68,0,64">
+     <Rectangle.Fill>
+      <DrawingBrush TileMode="Tile" Viewport="0,0,17,17" ViewportUnits="Absolute" Viewbox="0,0,17,17" ViewboxUnits="Absolute">
+       <DrawingBrush.Drawing><GeometryDrawing Brush="#3b5269"><GeometryDrawing.Geometry><EllipseGeometry Center="2,2" RadiusX="0.85" RadiusY="0.85"/></GeometryDrawing.Geometry></GeometryDrawing></DrawingBrush.Drawing>
+      </DrawingBrush>
+     </Rectangle.Fill>
+    </Rectangle>
+    <Ellipse Width="286" Height="286" Stroke="#31566c" StrokeDashArray="2 5"/>
+    <Ellipse Width="232" Height="232" Stroke="#295064"/>
+    <Image Name="Sticks" Width="330" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <Path Stroke="#60e2ef" StrokeThickness="2" Data="M28,94 V78 H44 M304,78 H320 V94 M28,403 V419 H44 M304,419 H320 V403"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,27">
+     <TextBlock Text="L   /   EVO" Foreground="#a2bdd3" FontFamily="Consolas" FontSize="12"/>
+     <TextBlock Text="   +   SEM   +   " Foreground="#60e2ef" FontFamily="Consolas" FontSize="12"/>
+     <TextBlock Text="EVO   /   R" Foreground="#a2bdd3" FontFamily="Consolas" FontSize="12"/>
+    </StackPanel>
+   </Grid>
+   <Grid Grid.ColumnSpan="2" Name="TitleBar" Height="62" VerticalAlignment="Top" Background="Transparent">
+    <StackPanel Orientation="Horizontal" Margin="31,0">
+     <Rectangle Width="14" Height="14" Stroke="#60e2ef" StrokeThickness="2" RenderTransformOrigin=".5,.5">
+      <Rectangle.RenderTransform><RotateTransform Angle="45"/></Rectangle.RenderTransform>
+     </Rectangle>
+     <TextBlock Text="STAR SEAT LINK" FontFamily="Bahnschrift" FontSize="19" FontWeight="Bold" Margin="14,0" VerticalAlignment="Center"/>
+    </StackPanel>
+    <Button Name="Exit" Content="✕" Background="Transparent" Foreground="#abc1d5" HorizontalAlignment="Right" Margin="10" AutomationProperties.Name="Close"/>
+   </Grid>
+   <Grid Grid.Column="1" Margin="36,68,36,30">
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel Name="Page" VerticalAlignment="Center" Margin="0,0,0,24">
+     <TextBlock Name="Step" FontFamily="Consolas" FontSize="13" Foreground="#60e2ef"/>
+     <TextBlock Name="Heading" FontFamily="Bahnschrift" FontSize="32" FontWeight="SemiBold" Margin="0,13,0,10"/>
+     <TextBlock Name="Description" TextWrapping="Wrap" Foreground="#adc1d4" LineHeight="22"/>
+     <StackPanel Name="Options" Visibility="Collapsed" Margin="0,8,0,0">
+      <DockPanel>
+       <Button Name="Browse" DockPanel.Dock="Right" Content="Browse" Padding="10,7"/>
+       <TextBlock Name="Folder" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0"/>
+      </DockPanel>
+      <CheckBox Name="Desktop" Content="  Create a desktop shortcut"/>
+      <CheckBox Name="Startup" Content="  Start Star Seat Link when I sign in"/>
+     </StackPanel>
+     <Border Name="Details" Background="#101c2a" CornerRadius="8" BorderThickness="1" BorderBrush="#26394c" Margin="0,18,0,0" Padding="15,10">
+      <TextBlock Name="Note" TextWrapping="Wrap" FontSize="13" LineHeight="21" Foreground="#adc1d4"/>
+     </Border>
+     <ProgressBar Name="Progress" Visibility="Collapsed" Height="5" Margin="0,22,0,0" Foreground="#60e2ef" Background="#182838" BorderThickness="0"/>
+    </StackPanel>
+    <DockPanel Grid.Row="1" LastChildFill="False">
+     <Button Name="Next" DockPanel.Dock="Right" Background="#60e2ef" Foreground="#080f18" MinWidth="119" IsDefault="True"/>
+     <Button Name="Finish" DockPanel.Dock="Right" Content="Finish" Margin="0,0,10,0" Visibility="Collapsed"/>
+     <Button Name="Other" DockPanel.Dock="Left"/>
+    </DockPanel>
+   </Grid>
+  </Grid>
+ </Border>
+</Window>

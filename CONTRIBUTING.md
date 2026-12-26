@@ -44,6 +44,14 @@ Each screen factory receives the catalog, a state reader and an action dispatche
 
 When reporting an issue, include the app version, Windows version, product IDs, firmware, mode and steps to reproduce. Remove account details and passphrases.
 
+## Build the installer
+
+After building the portable EXE on Windows x64, run `./installer/Build.ps1` from PowerShell with a .NET SDK installed. The script installs WiX Toolset 4.0.6 locally in `build/wix` for MSI authoring and compiles the WPF front end with the Windows .NET Framework compiler. WiX is a build tool only. The package contains the app, its notices and static artwork. WebView2 is fetched from Microsoft only when missing and its signature is checked before execution.
+
+Run `powershell.exe -NoProfile -STA -File tests/setup.ps1` on a Windows machine with WebView2 to render the setup screens and verify the embedded MSI without installing it. Only the disposable GitHub-hosted runner uses `-ExerciseInstall` to check installation, repair, removal and upgrade. It never launches the live app. The workflow retains both EXEs and `build/SHA256SUMS.txt`.
+
+The MSI version uses the numeric EXE major and minor parts followed by patch × 100 + revision. Increment the numeric version for every release. Sign the portable payload before packaging and the resulting setup separately when producing signed builds. Regenerate checksums after signing.
+
 ## Signing a Windows release
 
 The regular build and GitHub checks produce unsigned binaries. Run .\.venv\Scripts\python.exe tests\check_package.py on the build first. Review the generated build\THIRD_PARTY_NOTICES.txt and the [dependency inventory](SeatLink/notices/README.md) before distributing.

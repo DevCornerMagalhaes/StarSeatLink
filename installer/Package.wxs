@@ -1,0 +1,46 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package ProductCode="$(var.Product)" Name="Star Seat Link" Manufacturer="DevCornerMagalhaes" Version="$(var.Version)"
+           UpgradeCode="{E014DEC1-B6C6-47AD-92B6-80171A7F2D56}" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer Star Seat Link is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="AppIcon" SourceFile="SeatLink\web\icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="DESKTOPLINK" Secure="yes" />
+    <Property Id="AUTOSTART" Secure="yes" />
+    <Property Id="INSTALLDIR" Secure="yes" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="Programs" Name="Programs">
+        <Directory Id="INSTALLDIR" Name="Star Seat Link" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="StartupFolder" />
+    <Feature Id="Application">
+      <Component Directory="INSTALLDIR" Guid="{09F063F0-173C-4934-8B69-63226793A62F}">
+        <File Id="App" Source="StarSeatLink.exe" />
+        <RegistryKey Root="HKCU" Key="Software\Star Seat Link\Setup">
+          <RegistryValue Name="Directory" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+          <RegistryValue Name="Product" Type="string" Value="[ProductCode]" />
+          <RegistryValue Name="Version" Type="string" Value="[ProductVersion]" />
+        </RegistryKey>
+        <RemoveFolder Id="CleanAppFolder" On="uninstall" />
+      </Component>
+      <Component Directory="ProgramMenuFolder" Guid="{5082FA01-3E32-46D2-985D-5D78A4978616}">
+        <Shortcut Id="Menu" Name="Star Seat Link" Target="[#App]" WorkingDirectory="INSTALLDIR" />
+        <RegistryValue Root="HKCU" Key="Software\Star Seat Link\Setup" Name="Menu" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+      <Component Directory="DesktopFolder" Guid="{65C9863B-A5FF-4183-B92B-E44F326BBC6E}" Condition="DESKTOPLINK=1">
+        <Shortcut Id="Desktop" Name="Star Seat Link" Target="[#App]" WorkingDirectory="INSTALLDIR" />
+        <RegistryValue Root="HKCU" Key="Software\Star Seat Link\Setup" Name="Desktop" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+      <Component Directory="StartupFolder" Guid="{A1D93E7C-3BCA-4338-AC9A-483BC5C779CF}" Condition="AUTOSTART=1">
+        <Shortcut Id="Startup" Name="Star Seat Link" Target="[#App]" WorkingDirectory="INSTALLDIR" />
+        <RegistryValue Root="HKCU" Key="Software\Star Seat Link\Setup" Name="Startup" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

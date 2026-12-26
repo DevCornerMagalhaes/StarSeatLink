@@ -12,6 +12,8 @@ class Lights(unittest.TestCase):
         # Collect Tk fixtures on the main thread before starting a USB worker.
         import gc
         gc.collect()
+        # The editor enumerates on construction, before tests supply their fixture.
+        self.enterContext(patch('hidlink.enumerate_controllers', return_value=[]))
 
     def test_wire(self):
         frame = TelemetryStreamResponse()

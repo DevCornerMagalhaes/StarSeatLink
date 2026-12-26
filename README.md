@@ -12,6 +12,12 @@ Star Seat Link reads local Star Citizen telemetry and controls temporary SHIFT, 
 - **Live modifiers** require a VKB controller with firmware that supports global SHIFTs and SubSHIFTs. Use a compatible version of VKBDevCfg for the one-time setup below. Star Seat Link communicates directly over USB. Close VKB-Link and any other modifier writers before testing.
 - **Automatic switching** requires Star Citizen's local telemetry and the matching passphrase. You can test modifiers manually with the game closed.
 
+### Windows setup (development builds)
+
+The first beta download is portable. New Windows builds also include `StarSeatLink-Setup.exe`. Run it to install for your account. Setup checks for WebView2 and downloads Microsoft's installer only if needed. Internet access is required for that download. Desktop and sign-in shortcuts are optional.
+
+Choose **Finish** to exit without opening the live app. Setup does not access controllers. **Launch app** starts live mode, which clears temporary modifiers. Run setup again to repair or remove the app, or run a newer installer to update it. Uninstalling keeps your settings and WebView2.
+
 ## Quick start
 
 1. Run `SeatLink\Demo.cmd` or `StarSeatLink.exe --demo` to explore the app without hardware.
