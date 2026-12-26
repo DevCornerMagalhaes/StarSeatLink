@@ -4,7 +4,7 @@ Star Seat Link reads local Star Citizen telemetry and controls temporary SHIFT, 
 
 **Beta for Windows x64.** Try the demo first. It simulates two sticks and game telemetry without sending USB commands or saving edits.
 
-[Download the Windows beta](https://github.com/DevCornerMagalhaes/StarSeatLink/releases/tag/v1.0.0-beta.2) · [Code signing policy](#code-signing-policy)
+[Download the Windows beta](https://github.com/DevCornerMagalhaes/StarSeatLink/releases/tag/v1.0.0-beta.3) · [Code signing policy](#code-signing-policy)
 
 ## Prerequisites
 
