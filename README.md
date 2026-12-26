@@ -4,6 +4,8 @@ Star Seat Link reads local Star Citizen telemetry and controls temporary SHIFT, 
 
 **Beta for Windows x64.** Try the demo first. It simulates two sticks and game telemetry without sending USB commands or saving edits.
 
+[Download the Windows beta](https://github.com/DevCornerMagalhaes/StarSeatLink/releases/tag/v1.0.0-beta.1) · [Code signing policy](#code-signing-policy)
+
 ## Quick start
 
 1. Install Microsoft Edge WebView2 Runtime if missing. Running from source also needs Python 3.13 x64 with Tk and the Windows Python launcher.
@@ -30,3 +32,13 @@ Independent community project. No affiliation with VKB or Cloud Imperium Games. 
 ## License
 
 Project code is available under the [MIT license](LICENSE). Bundled dependencies retain their own licenses. Open the included notices with `StarSeatLink.exe --licenses`. See the [dependency review](SeatLink/notices/README.md) for details.
+
+## Code signing policy
+
+Star Seat Link currently distributes unsigned builds. We have applied to the [SignPath Foundation](https://signpath.org/) program. The first beta is unsigned and does not carry a SignPath certificate.
+
+[Felipe Magalhães](https://github.com/DevCornerMagalhaes) maintains the project, reviews changes and approves releases. Signing requests will require manual approval.
+
+## Privacy
+
+Star Seat Link uses local Star Citizen telemetry and connected USB controllers. The passphrase is used in memory to authenticate the local telemetry connection. The app saves modifier mappings and LED settings locally. The application does not send gameplay data or credentials to the project maintainer. Installing dependencies from source requires network access.
