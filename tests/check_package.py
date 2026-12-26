@@ -12,7 +12,7 @@ for name in names:
 for screen in ('game', 'manual', 'leds'):
     if f'web/{screen}/component.js' not in names:
         raise SystemExit('Missing screen: ' + screen)
-text = archive.extract('THIRD_PARTY_NOTICES.txt').decode('utf8')
+text = archive.extract('THIRD_PARTY_NOTICES.txt').decode('utf8').replace('\r\n', '\n')
 if (root / 'LICENSE').read_text('utf8').strip() not in text:
     raise SystemExit('Missing project license')
 for package in ('hidapi', 'grpcio', 'pillow', 'pywebview', 'protobuf', 'WebView2', 'proxy_tools', 'pyinstaller'):
