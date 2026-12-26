@@ -1,0 +1,22 @@
+<section class="page manual" id="page-manual">
+  <div class="panel col grow">
+    <div class="bar">
+      <h2>Manual</h2>
+      <label class="pick">Stick <select id="manual-stick"></select></label>
+      <label class="switch"><input type="checkbox" id="manual-all"><i></i>Send to all sticks</label>
+      <label class="switch"><input type="checkbox" id="manual-live"><i></i>Live output</label>
+    </div>
+    <div class="keys shifts" id="shifts"></div>
+    <div class="keys subs" id="subs"></div>
+    <div class="bar foot">
+      <p class="hint">Click to hold, click again to release. Release the stick buttons first.</p>
+      <button class="btn" id="manual-clear">Clear all <kbd>Esc</kbd></button>
+    </div>
+  </div>
+  <aside class="panel col log">
+    <h2 id="hex-title"></h2>
+    <code id="hex"></code>
+    <ol id="history"></ol>
+    <p class="hint">These numbers can differ from the names in VKBDevCfg. Press each one and watch which buttons change before you map it. A send does not prove the stick applied it.</p>
+  </aside>
+</section>

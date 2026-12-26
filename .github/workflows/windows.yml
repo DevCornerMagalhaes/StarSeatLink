@@ -1,0 +1,30 @@
+name: Windows checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install dependencies
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install -r SeatLink\requirements.txt pyinstaller==6.22.3
+          .\.venv\Scripts\python.exe -m pip check
+      - name: Run tests with simulated hardware
+        run: .\.venv\Scripts\python.exe -m unittest discover -s SeatLink -v
+      - name: Exercise the WebView2 demo
+        run: .\.venv\Scripts\python.exe tests\smoke_webview.py
+      - name: Build Windows executable
+        shell: cmd
+        run: call "launchers\Build exe.cmd" <nul
+      - name: Verify archive contents and license notices
+        run: .\.venv\Scripts\python.exe tests\check_package.py

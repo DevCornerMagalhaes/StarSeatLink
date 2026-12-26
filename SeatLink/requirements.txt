@@ -1,0 +1,5 @@
+grpcio==1.86.1
+protobuf==7.37.1
+hidapi==0.16.0
+Pillow==13.0.0
+pywebview==6.2.1

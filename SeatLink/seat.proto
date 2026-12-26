@@ -1,0 +1,21 @@
+syntax = "proto3";
+package sc.game.telemetry.v1;
+message ActorState {
+  uint32 locomotion = 1;
+  uint32 crew_role = 2;
+  string seat_name = 3;
+  uint32 operator_mode = 5;
+}
+message ActorFrame { ActorState state = 2; ActorEnvironment environment = 3; }
+message ActorEnvironment { bool breathable_atmosphere = 3; }
+message VehicleFrame { VehicleState state = 2; }
+message VehicleState { bool lights_enabled = 5; VehicleFlight flight = 8; }
+message VehicleFlight { FlightState state = 1; Instruments instruments = 3; }
+message FlightState { bool is_landed = 1; optional uint32 gear = 2; optional uint32 vtol = 3; }
+message Instruments { float atmospheric_density = 9; }
+message GameFrame { uint32 state = 1; }
+message TelemetryStreamResponse {
+  VehicleFrame vehicle = 3;
+  ActorFrame actor = 6;
+  GameFrame game = 9;
+}

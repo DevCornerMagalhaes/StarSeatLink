@@ -1,0 +1,32 @@
+# Keep the development workspace private by default.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/CONTRIBUTING.md
+!/LICENSE*
+!/.github/
+!/SeatLink/
+!/launchers/
+!/tests/
+
+# Local mappings, credentials, generated files and device profiles
+**/__pycache__/
+*.py[cod]
+*.json
+*.ini
+*.cfg
+*.vkb
+*.log
+*.tmp
+*.bak
+*.exe
+*.dll
+*.spec
+*.zip
+*.pem
+*.key
+.env*
+**/.venv/
+**/node_modules/
+/SeatLink/BENCH.md

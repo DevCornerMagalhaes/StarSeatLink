@@ -1,0 +1,27 @@
+<section class="page leds" id="page-leds">
+  <div class="panel col board">
+    <div class="bar">
+      <label class="pick">Stick <select id="led-stick"></select></label>
+      <label class="switch"><input type="checkbox" id="led-live"><i></i>Live LEDs</label>
+      <button class="btn" id="led-stop">Stop all</button>
+    </div>
+    <svg id="board" viewBox="0 0 480 480"></svg>
+    <p class="empty" id="led-empty">LED studio works with the Gladiator EVO R and the Gladiator EVO L with SEM. Other VKB sticks still work on the other tabs.</p>
+  </div>
+  <div class="panel col grow" id="editor">
+    <div class="bar"><h2 id="lamp"></h2><span class="reading" id="led-reading"></span></div>
+    <label class="switch" id="join-row"><input type="checkbox" id="join"><i></i>Link base lights to one source</label>
+    <label class="pick block">Telemetry source <select id="source"></select></label>
+    <div class="rules" id="rules"></div>
+    <div class="bar foot">
+      <button class="btn main" id="led-save">Save LED</button>
+      <button class="btn" id="led-group">Save to all 3 gear lights</button>
+    </div>
+    <div class="bar tester">
+      <span>Physical test</span>
+      <div class="swatches" id="test-color"></div>
+      <button class="btn" id="led-test">Test 3s</button>
+      <button class="btn" id="led-both">Test both base lights</button>
+    </div>
+  </div>
+</section>

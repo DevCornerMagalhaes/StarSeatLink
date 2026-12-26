@@ -1,0 +1,34 @@
+<section class="page game" id="page-game">
+  <aside class="col">
+    <div class="panel hero">
+      <small>Current mode</small>
+      <h1 id="mode"></h1>
+      <p id="seat"></p>
+    </div>
+    <div class="panel">
+      <h2>Telemetry</h2>
+      <form id="connect">
+        <input id="secret" type="password" placeholder="Game Telemetry Passphrase" aria-label="Game Telemetry Passphrase" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">Connect</button>
+      </form>
+      <p class="hint" id="pass-hint">In Star Citizen, open Options, then Comms, FOIP, VR and Head Tracking. Set Game Telemetry to Yes and paste the passphrase here. It is not saved.</p>
+      <button class="btn wide" id="disconnect">Disconnect</button>
+      <button class="btn wide" id="sample">Next demo seat</button>
+      <dl id="readings"></dl>
+    </div>
+    <button class="arm" id="arm"><b></b><span></span></button>
+  </aside>
+  <div class="panel col grow">
+    <div class="bar">
+      <h2>Mode mappings</h2>
+      <label class="pick">Stick <select id="game-stick"></select></label>
+      <label class="switch"><input type="checkbox" id="game-all"><i></i>Send to all sticks</label>
+    </div>
+    <div class="matrix" id="matrix"></div>
+    <div class="bar foot">
+      <p class="hint" id="game-hint">A button changes only if VKBDevCfg makes it react to that SHIFT or SubSHIFT. Test the numbers on the Manual tab first.</p>
+      <button class="btn" id="clear">Release modifiers</button>
+      <button class="btn main" id="save">Save mappings</button>
+    </div>
+  </div>
+</section>
