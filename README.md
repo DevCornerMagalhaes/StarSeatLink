@@ -4,7 +4,7 @@ Star Seat Link reads local Star Citizen telemetry and controls temporary SHIFT, 
 
 **Beta for Windows x64.** Try the demo first. It simulates two sticks and game telemetry without sending USB commands or saving edits.
 
-[Download the Windows beta](https://github.com/DevCornerMagalhaes/StarSeatLink/releases/tag/v1.0.0-beta.1) · [Code signing policy](#code-signing-policy)
+[Download the Windows beta](https://github.com/DevCornerMagalhaes/StarSeatLink/releases/tag/v1.0.0-beta.2) · [Code signing policy](#code-signing-policy)
 
 ## Prerequisites
 
@@ -12,9 +12,9 @@ Star Seat Link reads local Star Citizen telemetry and controls temporary SHIFT, 
 - **Live modifiers** require a VKB controller with firmware that supports global SHIFTs and SubSHIFTs. Use a compatible version of VKBDevCfg for the one-time setup below. Star Seat Link communicates directly over USB. Close VKB-Link and any other modifier writers before testing.
 - **Automatic switching** requires Star Citizen's local telemetry and the matching passphrase. You can test modifiers manually with the game closed.
 
-### Windows setup (development builds)
+### Windows setup
 
-The first beta download is portable. New Windows builds also include `StarSeatLink-Setup.exe`. Run it to install for your account. Setup checks for WebView2 and downloads Microsoft's installer only if needed. Internet access is required for that download. Desktop and sign-in shortcuts are optional.
+Choose `StarSeatLink-Setup.exe` to install for your account or `StarSeatLink.exe` to run the portable version. Both use the same saved settings. Setup checks for WebView2 and downloads Microsoft's installer only if needed. Internet access is required for that download. Desktop and sign-in shortcuts are optional.
 
 Choose **Finish** to exit without opening the live app. Setup does not access controllers. **Launch app** starts live mode, which clears temporary modifiers. Run setup again to repair or remove the app, or run a newer installer to update it. Uninstalling keeps your settings and WebView2.
 
@@ -102,7 +102,7 @@ Project code is available under the [MIT license](LICENSE). Bundled dependencies
 
 ## Code signing policy
 
-Star Seat Link currently distributes unsigned builds. We have applied to the [SignPath Foundation](https://signpath.org/) program. The first beta is unsigned and does not carry a SignPath certificate.
+Star Seat Link currently distributes unsigned builds. We have applied to the [SignPath Foundation](https://signpath.org/) program. Both beta executables are unsigned and do not carry a SignPath certificate.
 
 [Felipe Magalhães](https://github.com/DevCornerMagalhaes) maintains the project, reviews changes and approves releases. Signing requests will require manual approval.
 

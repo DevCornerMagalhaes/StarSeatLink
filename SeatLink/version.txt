@@ -1,11 +1,11 @@
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(1, 0, 0, 1), prodvers=(1, 0, 0, 1)),
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 2), prodvers=(1, 0, 0, 2)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('FileDescription', 'Star Seat Link'),
       StringStruct('ProductName', 'Star Seat Link'),
-      StringStruct('FileVersion', '1.0.0-beta.1'),
-      StringStruct('ProductVersion', '1.0.0-beta.1'),
+      StringStruct('FileVersion', '1.0.0-beta.2'),
+      StringStruct('ProductVersion', '1.0.0-beta.2'),
       StringStruct('OriginalFilename', 'StarSeatLink.exe')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
