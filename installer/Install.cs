@@ -73,7 +73,7 @@ internal sealed class Install
             if (result == 3010) throw new InvalidOperationException("Windows needs to restart to finish setup. Restart before opening Star Seat Link.");
             if (result != 0) throw new InvalidOperationException("Windows Installer returned " + result + ". Close any other installers and check that you can write to the selected folder.");
             var actual = new Install();
-            if (remove ? actual.Installed : actual.Product != Build.Product || !File.Exists(actual.App))
+            if (remove ? actual.Installed || File.Exists(App) : actual.Product != Build.Product || !File.Exists(actual.App))
                 throw new InvalidOperationException("Windows Installer did not confirm the expected application files.");
         }
         finally

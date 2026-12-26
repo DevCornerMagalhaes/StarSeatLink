@@ -10,7 +10,11 @@
     <Property Id="ARPNOREPAIR" Value="1" />
     <Property Id="DESKTOPLINK" Secure="yes" />
     <Property Id="AUTOSTART" Secure="yes" />
-    <Property Id="INSTALLDIR" Secure="yes" />
+    <!-- Apps & Features runs the cached MSI without the original INSTALLDIR argument. -->
+    <Property Id="INSTALLDIR" Secure="yes">
+      <RegistrySearch Id="ExistingFolder" Root="HKCU" Key="Software\Star Seat Link\Setup"
+                      Name="Directory" Type="raw" />
+    </Property>
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="Programs" Name="Programs">
         <Directory Id="INSTALLDIR" Name="Star Seat Link" />
