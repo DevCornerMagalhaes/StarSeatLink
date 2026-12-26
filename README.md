@@ -6,14 +6,75 @@ Star Seat Link reads local Star Citizen telemetry and controls temporary SHIFT, 
 
 [Download the Windows beta](https://github.com/DevCornerMagalhaes/StarSeatLink/releases/tag/v1.0.0-beta.1) · [Code signing policy](#code-signing-policy)
 
+## Prerequisites
+
+- **Windows x64** with Microsoft Edge WebView2 Runtime. The packaged EXE runs without Python. Running from source requires Python 3.13 x64 with Tk and the Windows Python launcher.
+- **Live modifiers** require a VKB controller with firmware that supports global SHIFTs and SubSHIFTs. Use a compatible version of VKBDevCfg for the one-time setup below. Star Seat Link communicates directly over USB. Close VKB-Link and any other modifier writers before testing.
+- **Automatic switching** requires Star Citizen's local telemetry and the matching passphrase. You can test modifiers manually with the game closed.
+
 ## Quick start
 
-1. Install Microsoft Edge WebView2 Runtime if missing. Running from source also needs Python 3.13 x64 with Tk and the Windows Python launcher.
-2. Run `SeatLink\Demo.cmd` or launch a built executable with `StarSeatLink.exe --demo`. Explore the mode grid, manual modifiers and LED Studio.
-3. Before live use, close VKB-Link and other modifier writers, release physical controls and keep the game closed during the first controller check. Launch `launchers\Star Seat Link.cmd` or the executable without arguments.
-4. Test one mapped button on each stick. Then enable local game telemetry in Star Citizen and enter the telemetry passphrase in the app. Save mappings before enabling automatic output.
+1. Run `SeatLink\Demo.cmd` or `StarSeatLink.exe --demo` to explore the app without hardware.
+2. Configure each stick in VKBDevCfg as described below. Keep the game closed and release all controls.
+3. Launch `launchers\Star Seat Link.cmd` or the executable without arguments. Test one mapped button on each stick in **Manual**.
+4. Enable local telemetry in Star Citizen and enter the passphrase in the app. Save your mappings before enabling automatic output.
 
-The source launcher installs missing dependencies in a local virtual environment. A packaged executable runs without Python. Read the [user guide](SeatLink/README.md) for modifier setup, LED rules, limitations and troubleshooting.
+The source launcher installs missing dependencies in a local virtual environment. Read the [user guide](SeatLink/README.md) for LED rules, limitations and troubleshooting.
+
+## Configure each stick in VKBDevCfg
+
+Select the correct controller. Use **Action → Get** to read its current profile, then **Save** to back it up to a file. Repeat the setup for each stick you want to control.
+
+### 1. Enable external modifiers
+
+Open **Global → External** and find **Slave Settings** on the right. For full Star Seat Link support, check both boxes.
+
+- **Global SHIFTs** enables SHIFT 1 and SHIFT 2.
+- **Global SubSHIFTs** enables SubSHIFTs 1–7 and is required for the example below.
+
+![VKBDevCfg Global tab with Slave Settings on the right and Global SubSHIFTs checked](docs/vkb/slave-settings.png)
+
+*This Gladiator EVO R profile uses only SubSHIFTs, so Global SHIFTs is off in the screenshot. Check it too if you use regular SHIFTs.*
+
+If you already have button mappings, use **Action → Set** to write the profile. Otherwise, finish the example below before writing. The stick may restart. Star Seat Link itself only sends temporary states.
+
+### 2. Create one Modal Switch for all seven SubSHIFTs
+
+In **Profile → Boolean**, open an unused **OFF** row and choose **Modal Switch**. Use the following settings, then click **OK**.
+
+| Field | Value | Purpose |
+| --- | --- | --- |
+| Modal Switch ID | `1` | Choose a free ID and reuse it on each ButtonM. |
+| Layer | `sSHIFT` | Read the stick's SubSHIFTs directly. |
+| But N | `1` | Start at **sS1**, the first SubSHIFT. |
+| Second input | `OFF` | Leave the extra modifier unused. |
+| N Pos | `7` | Read seven consecutive inputs, **sS1** through **sS7**. |
+| Neutral Position | Checked | Keep a base action when no SubSHIFT is active. |
+
+![Modal Switch 1 with sSHIFT input starting at sS1 and seven positions plus neutral](docs/vkb/modal-switch.png)
+
+Check the diagram for **sS1**, **MSw #1** and **7+Np**. One Boolean covers all seven inputs. You can skip intermediate virtual buttons entirely.
+
+### 3. Map one physical button with ButtonM
+
+In **Profile → Buttons → Physical layer**, select the physical button you want to reuse.
+
+1. Choose **ButtonM**. The wizard should display **Modal Switch controlled Button**.
+2. Set **MSw #** to `1` to match the Boolean above.
+3. Set **V.Button** to the first free number in a block of consecutive virtual buttons. Reserve room for all seven modified outputs. Click **OK**, then **Action → Set** to write the profile.
+
+![ButtonM on physical button 6 with MSw 1, V.Button 82 and automatic output rows](docs/vkb/button-m.png)
+
+Here, physical button **6** keeps its original output **27**. With **V.Button** set to **82**, the wizard assigns **Auto 82**, **Auto 83** and so on. The screenshot shows rows through **Auto 87**. Check the full range on your controller before using it. To add more buttons, reuse **MSw #1** and give each ButtonM its own free range.
+
+### 4. Verify the actions before binding them in Star Citizen
+
+1. With the game closed, open **Manual** in Star Seat Link. Select one stick, leave **Send to all sticks** off and click **Clear all**. Enable **Live output**.
+2. Press and release the physical button. Record the neutral output in VKBDevCfg's **Test** page or Windows Game Controllers (`joy.cpl`).
+3. Click **SubSHIFT 1**, then press and release the same physical button. Record its output. Click **SubSHIFT 1** again to release it.
+4. Repeat for **SubSHIFT 2** through **SubSHIFT 7**, one at a time. Press **Esc** to clear the modifiers and verify the base action returns.
+
+Seven distinct modified outputs plus neutral give you up to eight actions. If any outputs repeat or disappear, check the switch ID, **7+Np**, and the buttons exposed to Windows. Bind the button numbers you actually observe in Star Citizen.
 
 ## Hardware behavior
 
